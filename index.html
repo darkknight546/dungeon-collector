@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dungeon Collector</title>
+<meta name="description" content="Movement test for Dungeon Collector, a VR game that runs in the headset browser.">
+<link rel="icon" href="data:,">
+<style>
+:root{--void:#0d1a1c;--text:#e6efe9;--dim:#9db5b0;--line:#2c5552;--gold:#e8b64c}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--void);color:var(--text);font:17px/1.5 system-ui,sans-serif}
+canvas{position:fixed!important;inset:0}
+main{position:relative;z-index:1;max-width:33rem;padding:clamp(1.25rem,5vw,4rem)}
+h1{font:700 clamp(2.4rem,7vw,4rem)/1 Georgia,serif;margin:0 0 .75rem;text-wrap:balance}
+p{margin:0 0 1.5rem;color:var(--dim)}
+button{font:600 1.15rem/1 system-ui,sans-serif;color:#1d1503;background:var(--gold);border:0;border-radius:6px;padding:1.05rem 2rem;cursor:pointer}
+button:disabled{background:var(--line);color:var(--dim);cursor:default}
+button:focus-visible{outline:3px solid var(--text);outline-offset:3px}
+#status{min-height:1.5em;margin:.75rem 0 1.5rem}
+dl{margin:0;background:#0d1a1ce0;border:1px solid var(--line);border-radius:6px;padding:.4rem 1.1rem}
+dl div{display:grid;grid-template-columns:8.5rem 1fr;gap:1rem;padding:.6rem 0}
+dl div+div{border-top:1px solid var(--line)}
+dt{font-weight:600}dd{margin:0;color:var(--dim)}
+@media(max-width:480px){dl div{grid-template-columns:1fr;gap:0}}
+body::before{content:'';position:fixed;inset:0;background:linear-gradient(90deg,#0d1a1ce6,#0d1a1cb3 32rem,#0d1a1c00 48rem)}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+<main id="page">
+  <h1>Dungeon Collector</h1>
+  <p>A grid room for testing movement in VR.</p>
+  <button id="enter" disabled>Enter VR</button>
+  <p id="status" role="status">Checking for a headset…</p>
+  <dl>
+    <div><dt>X, left hand</dt><dd>Open or close the menu. Point at an option and pull the trigger.</dd></div>
+    <div><dt>Left stick</dt><dd>Move, when movement is set to Joystick.</dd></div>
+    <div><dt>Right stick</dt><dd>Turn left and right, snap or smooth.</dd></div>
+    <div><dt>Your hands</dt><dd>When movement is set to Hands, plant them on the floor, a block or a wall, then pull or push yourself along. Push off hard to jump.</dd></div>
+  </dl>
+</main>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
