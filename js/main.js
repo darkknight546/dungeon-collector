@@ -5,8 +5,8 @@ import { Menu } from './menu.js';
 
 // --- Settings, remembered between visits ---
 const SAVE_KEY = 'dungeon-collector-settings';
-const CHOICES = { move: ['joystick', 'hands'], turn: ['snap', 'smooth'], height: [0.55, 0.65, 0.75] };
-const settings = { move: 'joystick', turn: 'snap', height: 0.65 };
+const CHOICES = { move: ['joystick', 'hands'], turn: ['snap', 'smooth'] };
+const settings = { move: 'joystick', turn: 'snap' };
 try {
   const saved = JSON.parse(localStorage.getItem(SAVE_KEY)) ?? {};
   for (const k in CHOICES) if (CHOICES[k].includes(saved[k])) settings[k] = saved[k];

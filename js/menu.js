@@ -1,12 +1,11 @@
 // The in-headset menu: a canvas on a flat panel, used by pointing a controller and pulling the trigger.
 import * as THREE from 'three';
 
-const W = 1024, H = 860, WIDTH_M = 0.95;
+const W = 1024, H = 675, WIDTH_M = 0.95;
 
 const ROWS = [
   { key: 'move', label: 'Movement', options: [['joystick', 'Joystick'], ['hands', 'Hands']] },
   { key: 'turn', label: 'Turning', options: [['snap', 'Snap'], ['smooth', 'Smooth']] },
-  { key: 'height', label: 'Head height in Hands mode', options: [[0.55, 'Low'], [0.65, 'Medium'], [0.75, 'High']] },
 ];
 
 export class Menu {
@@ -33,7 +32,7 @@ export class Menu {
         this.buttons.push({ key: row.key, value, text, x: 60 + j * (w + gap), y: 180 + i * 185, w, h: 100 });
       });
     });
-    this.buttons.push({ key: 'close', text: 'Close', x: 60, y: 715, w: W - 120, h: 90 });
+    this.buttons.push({ key: 'close', text: 'Close', x: 60, y: 530, w: W - 120, h: 90 });
     this.draw();
   }
 

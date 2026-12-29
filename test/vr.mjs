@@ -30,6 +30,8 @@ await page.addInitScript(() => {
   window.xr = new IWER.XRDevice(IWER.metaQuest3);
   xr.installRuntime({ forceInstall: true });
   xr.stereoEnabled = false;
+  // What a player who picked the old Low head height still has saved
+  localStorage.setItem('dungeon-collector-settings', '{"move":"joystick","turn":"snap","height":0.55}');
   window.frames = (n) => new Promise((r) => { const f = () => (n-- > 0 ? requestAnimationFrame(f) : r()); f(); });
   window.wait = async (ms) => { const t = performance.now(); while (performance.now() - t < ms) await frames(1); };
   window.tap = async (hand, id) => { xr.controllers[hand].updateButtonValue(id, 1); await frames(4); xr.controllers[hand].updateButtonValue(id, 0); await frames(4); };
@@ -64,7 +66,8 @@ await page.evaluate(() => {
     if (!game.menu.open) await tap('left', 'x-button');
     const b = game.menu.buttons.find((b) => b.key === key && (value === undefined || b.value === value));
     const m = game.menu.mesh, P = m.position.constructor, Q = m.quaternion.constructor;
-    const spot = new P(((b.x + b.w / 2) / 1024 - 0.5) * 0.95, (0.5 - (b.y + b.h / 2) / 860) * 0.95 * 860 / 1024, 0).applyQuaternion(m.quaternion).add(m.position);
+    const { canvas } = game.menu, panel = m.geometry.parameters;
+    const spot = new P(((b.x + b.w / 2) / canvas.width - 0.5) * panel.width, (0.5 - (b.y + b.h / 2) / canvas.height) * panel.height, 0).applyQuaternion(m.quaternion).add(m.position);
     const c = xr.controllers.right;
     const o = game.camera.position.clone(); o.y -= 0.3; c.position.set(o.x, o.y, o.z);
     const q = new Q().setFromUnitVectors(new P(0, 0, -1), spot.sub(o).normalize());
@@ -86,6 +89,9 @@ if (group === 'joystick') {
 
   r = await page.evaluate(async () => { const a = state(); xr.controllers.right.updateAxes('thumbstick', 1, 0); await wait(400); const b = state(); xr.controllers.right.updateAxes('thumbstick', 0, 0); await frames(4); return { a, b }; });
   check('snap turn moves once, 45 degrees right, head stays put', near(r.b.yaw - r.a.yaw, -45, 0.01) && near(r.a.x, r.b.x, 0.001) && near(r.a.z, r.b.z, 0.001), r);
+
+  r = await page.evaluate(() => game.menu.buttons.map((b) => b.text));
+  check('menu offers movement and turning, nothing else', r.join() === 'Joystick,Hands,Snap,Smooth,Close', r);
 
   r = await page.evaluate(async () => { await tap('left', 'x-button'); const open = game.menu.open; await tap('left', 'x-button'); return { open, after: game.menu.open }; });
   check('X opens and closes the menu', r.open && !r.after, r);

@@ -10,6 +10,7 @@ export const TUNING = {
   deadzone: 0.15,
   snapDegrees: 45,
   smoothDegrees: 120,    // per second
+  eyeHeight: 0.65,       // eyes above the ground in hands mode, low enough for hands to reach it
   handRadius: 0.055,
   armLength: 1.0,        // furthest a hand can get from the head
   unstick: 0.8,          // a planted hand lets go when the real hand is this far away
@@ -24,7 +25,7 @@ const UP = new Vector3(0, 1, 0);
 export class Locomotion {
   constructor(boxes, settings) {
     this.boxes = boxes;
-    this.settings = settings; // { move:'joystick'|'hands', turn:'snap'|'smooth', height }
+    this.settings = settings; // { move:'joystick'|'hands', turn:'snap'|'smooth' }
     this.pos = new Vector3();
     this.yaw = 0;
     this.vel = new Vector3();
@@ -44,7 +45,7 @@ export class Locomotion {
 
   // In hands mode the eyes ride a fixed height above whatever the body rests on, however tall
   // the player is and whether they sit or stand. In joystick mode the real height is used.
-  eyeHeight() { return this.settings.move === 'hands' ? this.settings.height : this.headLocal.y; }
+  eyeHeight() { return this.settings.move === 'hands' ? TUNING.eyeHeight : this.headLocal.y; }
 
   placeFeet(y) {
     this.pos.y = y + this.eyeHeight() - this.headLocal.y;
@@ -71,14 +72,13 @@ export class Locomotion {
   update(dt, input) {
     dt = Math.min(dt, 0.05);
     if (dt <= 0) return;
-    const feet = this.head.y - (this.mode === 'hands' ? this.bodyHeight : this.headLocal.y);
+    const feet = this.head.y - (this.mode === 'hands' ? TUNING.eyeHeight : this.headLocal.y);
     this.headLocal.copy(input.head);
     if (this.mode === null) this.respawn();
-    else if (this.mode !== this.settings.move || (this.mode === 'hands' && this.bodyHeight !== this.settings.height)) {
+    else if (this.mode !== this.settings.move) {
       this.mode = this.settings.move;
       this.placeFeet(feet);
     }
-    this.bodyHeight = this.settings.height;
 
     for (const side of ['left', 'right']) {
       const h = this.hands[side];
@@ -253,7 +253,7 @@ export class Locomotion {
     };
     for (let i = 0; i < steps; i++) {
       this.pos.addScaledVector(delta, 1 / steps);
-      const low = this.settings.height - BODY_R;
+      const low = TUNING.eyeHeight - BODY_R;
       for (const drop of [low, low / 2, 0]) {
         this.toWorld(this.headLocal, this.head);
         c.copy(this.head);
